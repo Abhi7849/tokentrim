@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>TokenTrim — Find out what your LLM bill should actually be</title>
+<meta name="description" content="Free LLM cost optimizer: describe your workload, see what you spend today, which cheaper models meet your quality bar, and what caching, batch and routing would save. No login.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TokenTrim — LLM Cost Optimizer">
+<meta property="og:description" content="Most teams overpay for LLM APIs. See your current vs optimised monthly spend in 60 seconds.">
+<meta property="og:image" content="og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TokenTrim — LLM Cost Optimizer">
+<meta name="twitter:description" content="See what your LLM bill should actually be. Free, no login.">
+<meta name="twitter:image" content="og.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✂️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to calculator</a>
+<header class="site-header">
+  <div class="wrap">
+    <p class="brand">✂️ TokenTrim <span class="by">by Meterline</span></p>
+    <nav aria-label="Main"><a href="#tool">Calculator</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero">
+    <h1>Your LLM bill is probably 2–5× too high.</h1>
+    <p class="sub">Describe your workload. TokenTrim prices it against 18 current models from 6 providers and shows exactly which cheaper model, cache, batch window or route would cut it — with the maths shown. Free, no login, results first.</p>
+  </section>
+
+  <section id="tool" aria-labelledby="tool-h">
+    <h2 id="tool-h">1. Describe your workload</h2>
+    <label for="describe">In plain English (optional — or fill the form below)</label>
+    <textarea id="describe" rows="3" maxlength="2000" aria-describedby="describe-hint" placeholder="We run a support bot on GPT-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."></textarea>
+    <div class="row">
+      <button id="parse-btn" type="button">Turn this into workload lines</button>
+      <span id="parse-msg" role="status" aria-live="polite"></span>
+    </div>
+    <p class="hint" id="describe-hint">If the optional AI intake endpoint is configured on this deployment, your description is sent to the TokenTrim server to extract fields; otherwise (and if that fails) parsing runs locally in your browser. Either way the cost maths is deterministic code, and fields we had to guess are marked <span class="badge">inferred</span> for you to check. Prefer nothing to leave your browser? Skip this box and fill the form below.</p>
+
+    <h2 id="lines-h" tabindex="-1">2. Check the lines</h2>
+    <div id="lines"></div>
+    <p id="lines-error" class="error" role="alert" hidden></p>
+    <div class="row">
+      <button id="add-line" type="button" class="secondary">+ Add a workload line</button>
+      <button id="analyse" type="button" class="primary">Show my savings</button>
+      <span id="lines-msg" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-h" hidden>
+    <h2 id="results-h" tabindex="-1">3. Your report</h2>
+    <p id="stale-msg" class="error" role="status" aria-live="polite" hidden></p>
+    <div id="headline" class="headline"></div>
+    <div id="cta"></div>
+    <h3 id="chart-h">Where the savings come from</h3>
+    <p id="chart-desc" class="visually-hidden"></p>
+    <div id="chart" role="group" aria-labelledby="chart-h" aria-describedby="chart-desc"></div>
+    <h3 id="breakdown-h">Line by line</h3>
+    <div id="breakdown"></div>
+    <div class="row">
+      <button id="share" type="button" class="secondary">Copy shareable report link</button>
+      <span id="share-msg" role="status" aria-live="polite"></span>
+    </div>
+    <p class="hint">The shared link contains only models, volumes and savings — never your email or company.</p>
+
+    <h3 id="save-h">Save this report</h3>
+    <form id="lead-form" aria-labelledby="save-h">
+      <label for="lead-email">Email</label>
+      <input id="lead-email" type="email" name="email" required autocomplete="email" inputmode="email" maxlength="254">
+      <label for="lead-company">Company (optional)</label>
+      <input id="lead-company" type="text" name="company" maxlength="100" autocomplete="organization">
+      <label for="lead-role">Role (optional)</label>
+      <input id="lead-role" type="text" name="role" maxlength="100" autocomplete="organization-title">
+      <label for="lead-spend">Monthly LLM spend</label>
+      <select id="lead-spend" name="spendBand">
+        <option value="">Prefer not to say</option>
+        <option value="Under $100">Under $100</option>
+        <option value="$100–$1,000">$100–$1,000</option>
+        <option value="$1,000–$10,000">$1,000–$10,000</option>
+        <option value="$10,000+">$10,000+</option>
+      </select>
+      <div class="row">
+        <button id="lead-submit" type="submit" class="primary">Email me this report</button>
+        <span id="lead-msg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <h2 id="how-h">How the maths works</h2>
+    <p>Every price traces to an official provider pricing page checked 19 Dec 2026 (see <code>PRICING_SOURCES.md</code> in the repo). Levers are applied in a fixed order — model downgrade, then prompt caching on the recommended model, then batch pricing on the delayable share, then routing easy requests to a small model, then Meterline's flat 20% committed-capacity discount — and each saving is measured on what remains, so nothing is double-counted. Routing assumes 60% of live requests are easy enough for a small model. The cost engine is deterministic code; an LLM is only ever used to extract fields from your description, and the tool works fully with AI off.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">FAQ</h2>
+    <h3>Is my data stored?</h3>
+    <p>Your workload stays in your browser (localStorage) unless you submit the email form. Shared links encode the report in the URL itself, with email and company stripped.</p>
+    <h3>How accurate is this?</h3>
+    <p>As accurate as your token averages and the published list prices. It will not match your invoice to the cent — negotiated discounts, long-context surcharges and tokenizer differences move real bills — but the ranking of levers is robust.</p>
+    <h3>Why is a cheaper model "good enough"?</h3>
+    <p>Models are grouped into quality tiers per task type using public benchmarks and provider docs (<code>MODEL_TIERS.md</code>). You set the bar; we never recommend below it.</p>
+    <h3>What is Meterline?</h3>
+    <p>Meterline sells committed-use LLM capacity at a discount and runs a routing gateway. TokenTrim is free; if your savings are large, Meterline is how you capture more of them.</p>
+    <h3>Do I need an account?</h3>
+    <p>No. Email is asked only after you have seen your results, and only if you want the report saved.</p>
+  </section>
+</main>
+<footer class="wrap"><p>TokenTrim by Meterline · Prices checked 19 Dec 2026 · Estimates, not invoices.</p></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
