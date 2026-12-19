@@ -1,0 +1,10 @@
+# Build Log
+
+## Day 1 — 2026-12-19
+**Hours worked:** 4
+**Shipped today:** Read the brief end to end; researched current pricing for 18 models across 6 providers (OpenAI GPT-6 family, Anthropic Claude 5.5, Gemini 3.x, Mistral, DeepSeek, Llama on Groq) and recorded sources; built the deterministic cost engine with fixed lever order and no-double-counting; built the plain-English local parser + schema validation; built the full UI (workload form, results, lever chart, shareable URL, lead form); optional serverless intake/lead endpoints with rate limits and daily caps; 12 automated tests passing; CI workflow; first drafts of all 14 required docs. Then a production-quality upgrade pass with three parallel specialists (frontend audit, QA, docs/pricing audit): fixed focus-loss on edit, silent input coercion, stale-report share/lead mismatch, false privacy copy, share-link encoding, lead-form validation, chart accessibility, contrast and mobile overflow; expanded tests to 63 and fixed the 4 bugs they exposed (routing could raise cost, negative-volume guard, nightly volume scaling, lead storage error handling) — 63/63 passing; added SKILLS_AND_TOOLS, SECURITY, DEPLOYMENT, WALKTHROUGH, CHANGELOG, .env.example, .gitignore and agent process docs (registry, master plan, dependencies, file ownership, integration log).
+**Learned:** The GPT-5 family shut down on 11 Dec 2026 and Gemini 2.5 Pro/Flash were rerouted on 1 Dec — pricing research has to check deprecations, not just price tables. Sequential lever deltas make "no double-counting" provable by a single equality test.
+**Stuck on:** GitHub push blocked — repo exists but the GitHub App needs the owner to select it before code can be pushed; deployment, screenshots and customer conversations wait on that/human input.
+**Tomorrow:** Deploy to Vercel, take screenshots, start customer conversations, verify Lighthouse mobile scores.
+
+<!-- Days 2-6: fill in daily, honestly, including days off (Hours worked: 0 + one-line reason). Do not backfill invented entries. -->
