@@ -1,0 +1,2 @@
+{"name":"tokentrim","version":"0.1.0","private":true,"type":"module",
+ "scripts":{"test":"node --test","lint":"node --check js/app.js && node --check js/engine.js && node --check js/intake.js && node --check js/models.js && node --check api/intake.js && node --check api/lead.js","start":"npx --yes serve . -l 3000"}}
